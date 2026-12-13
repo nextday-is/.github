@@ -1,0 +1,44 @@
+# Principles: who we learn from — Nextday standard
+
+**We do not invent methods. We pick the proven one, write down where it comes from, and implement it 10 out of 10.**
+Most of what Nextday does has been solved by someone who spent a career on it: dimensional warehouses (Kimball),
+selling (Hormozi), measuring whether something worked (controlled experiments). Few people implement those methods
+fully. Doing exactly that is the business: boring, proven, done properly, made fast with AI and MCP.
+
+This page is the index. Every area of the company has one source, our own version of it, and a check that shows
+whether we follow it. Like [NAMING.md](NAMING.md), every repo's `CLAUDE.md` points here.
+
+## The rule
+
+1. **Before designing anything, find the area below and read its source and our version.** Build from those.
+2. **No area fits?** Pick a recognized method (a book, a standard, a well-known practitioner), add a row here, then
+   build. Never design from a blank page.
+3. **We deviate only on purpose.** When our version differs from the source, our version says so and why, in one line
+   ("not Inmon: one star schema per client is enough at our size"). An undocumented difference is a bug.
+4. **One source per area.** Two mentors with opposite advice in one area means we have not decided yet; decide and
+   write it down.
+5. **Lessons are dated and kept.** What we learn while implementing goes into the area's lessons file, so the next
+   person (or Claude) does not learn it again.
+
+## The index
+
+| Area | Source we follow | Our version | How we check |
+|------|------------------|-------------|--------------|
+| **Sales, leads, offer** | Alex Hormozi: *$100M Offers* (value equation, guarantees), *$100M Leads* (the Core Four: warm outreach, cold outreach, content, paid ads; Rule of 100; lead magnets) and his lead nurture method (contact within 5 minutes, call first and double dial, 7+ touches in the first week, first meeting within 72 hours, confirmation and reminders, book the next meeting at the meeting) | The sales playbook (*söluleikbók*, Claude Docs); lead alert and meeting reminder workflows (Zapier); morning list and CRM sweep (Claude scheduled tasks); booking page in HubSpot | Friday scoreboard: touches per day, first contact within 5 minutes, lead → booked, booked → showed, showed → yes |
+| **Guarantee and "money found"** | Hormozi's conditional guarantee | Sales playbook, section *Tilboðið*: 30 days free, 90-day refund if Nextday has not found more than the subscription costs; found = documented, confirmed by the client as new to them | Each finding logged with record, amount and date; confirmed at the monthly review |
+| **Data warehouse** | Ralph Kimball, *The Data Warehouse Toolkit* (dimensional modeling: star schema, declared grain, conformed dimensions, slowly changing dimensions), in medallion layers (bronze → silver → gold). Deliberately **not** Inmon's normalized enterprise model: one star per client is enough at our size | nextday-platform `docs/guidelines/data-warehouse.md`, `warehouse-vocabulary.json`, `docs/lessons/warehouse.md`; skill `nextday-data-warehouse` | `npm run check` lints names and layers; one money check per finding; reconciliations tie to the source |
+| **Source systems (DK and others)** | The vendor's own documentation and support cases, never memory | nextday-platform `connectors/<system>/` (README, lessons, onboarding) | A fix goes into the shared connector and its lessons in the same PR |
+| **Did an action work** | Controlled experiments: random holdouts, CUPED (Deng, Xu, Kohavi, Walker 2013); synthetic control (Abadie) considered and rejected for small samples | nextday-platform `docs/guidelines/measurement.md` | Power checked before a promise; verdicts state their method |
+| **AI agents and MCP** | Anthropic's guidance on building agents and tools, and the Model Context Protocol specification | nextday-platform `docs/guidelines/mcp-tools.md` (one tool per business question; serving modes; never estimate a missing number) | Tests for numbers, permissions and refusals |
+| **Dashboards and design** | Elastic and PatternFly dashboard guidelines, Laws of UX | nextday-platform `docs/guidelines/design.md`; dataviz skill | `npm run design`; screenshots reviewed |
+| **Privacy and client data** | GDPR (articles 28, 30, 33) as enacted in Iceland, lög nr. 90/2018 | nextday-platform `docs/guidelines/company.md`, `security.md`; each client repo's `docs/PRIVACY.md`; processing agreement before any data is read | Agreement signed by someone with authority before the first DK read; deletion runbook |
+| **Engineering** | Short branches from `main` with pull requests, Conventional Commits, semantic versioning | [CONTRIBUTING.md](CONTRIBUTING.md); nextday-platform `docs/guidelines/engineering.md`, `deploy.md` | `npm run verify`; one approval and green CI; nothing deployed that is not on `main` |
+| **Names** | Our own standard (written once, used everywhere) | [NAMING.md](NAMING.md) | Lints in each repo |
+| **Maturity** | Our own model, deliberately not DCAM or ISO 8000-62 (and never sold as either) | nextday-platform `docs/guidelines/maturity.md` | Evidence before a rating |
+| **Icelandic on every page** | Plain written Icelandic from the context, never translated | nextday-platform `docs/guidelines/icelandic.md`, `icelandic-phrases.json` | `npm run check` rejects banned phrases |
+
+## Adding or changing a row
+
+A pull request to this repo: the area, the source (book, standard or person, with a link where there is one), where
+our version lives and how we check it. Change the source only with a reason written in the PR; then update our version
+in the same week, so the index never points at a method we no longer use.
